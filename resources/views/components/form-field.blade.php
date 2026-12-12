@@ -12,6 +12,14 @@
 @php
     $hasError = $errors->has($name);
     $errorId = $id . '-error';
+    $stringValue = is_scalar($value) ? (string) $value : '';
+
+    $callerDescribedBy = $attributes->get('aria-describedby');
+    $describedBy = collect([$callerDescribedBy, $hasError ? $errorId : null])
+        ->filter(fn ($item) => is_string($item) && $item !== '')
+        ->implode(' ');
+
+    $controlAttributes = $attributes->except('aria-describedby');
 
     $baseControlClasses = 'mt-1.5 block w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-sm placeholder:text-slate-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2';
     $selectControlClasses = 'w-full min-h-[44px] appearance-none rounded-xl border py-2.5 pl-3.5 pr-10 text-base sm:text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2';
@@ -35,11 +43,9 @@
                 id="{{ $id }}"
                 name="{{ $name }}"
                 @if ($required) required @endif
-                @if ($hasError)
-                    aria-invalid="true"
-                    aria-describedby="{{ $errorId }}"
-                @endif
-                {{ $attributes->merge(['class' => "{$selectControlClasses} {$stateClasses}"]) }}
+                @if ($hasError) aria-invalid="true" @endif
+                @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
+                {{ $controlAttributes->merge(['class' => "{$selectControlClasses} {$stateClasses}"]) }}
             >
                 {{ $slot }}
             </select>
@@ -57,15 +63,13 @@
             id="{{ $id }}"
             name="{{ $name }}"
             type="{{ $type }}"
-            value="{{ $value }}"
+            value="{{ $stringValue }}"
             @if ($placeholder) placeholder="{{ $placeholder }}" @endif
             @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif
             @if ($required) required @endif
-            @if ($hasError)
-                aria-invalid="true"
-                aria-describedby="{{ $errorId }}"
-            @endif
-            {{ $attributes->merge(['class' => "{$baseControlClasses} {$stateClasses}"]) }}
+            @if ($hasError) aria-invalid="true" @endif
+            @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
+            {{ $controlAttributes->merge(['class' => "{$baseControlClasses} {$stateClasses}"]) }}
         >
     @endif
 

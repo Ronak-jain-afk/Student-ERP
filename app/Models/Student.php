@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Student extends Model
 {
@@ -41,12 +42,15 @@ class Student extends Model
             $query->where('school_class_id', (int) $classId);
         }
 
-        $term = trim((string) $search);
+        $term = Str::trim((string) $search);
 
         if ($term !== '') {
-            $query->where(function (Builder $subQuery) use ($term): void {
-                $subQuery->where('name', 'like', "%{$term}%")
-                    ->orWhere('admission_number', 'like', "%{$term}%");
+            $escapedTerm = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term);
+            $pattern = "%{$escapedTerm}%";
+
+            $query->where(function (Builder $subQuery) use ($pattern): void {
+                $subQuery->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("admission_number LIKE ? ESCAPE '!'", [$pattern]);
             });
         }
 

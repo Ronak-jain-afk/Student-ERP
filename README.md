@@ -5,9 +5,9 @@ A clean, responsive **Student Directory** web application built for a school adm
 ## Features
 
 - **Seeded Student Directory:** Displays each student's **Name**, **Admission Number**, and **Class** (no sign-in screen, per assignment scope).
-- **Combined Search & Class Filter:** Search by student name or admission number (case-insensitive partial match) alongside filtering by class; both filters work together and preserve URL query parameters.
-- **Dedicated Empty State:** Displays a clear message and a one-click **Clear search & filters** action when no records match.
-- **Add Student Form & Validation:** Server-side validation (`StoreStudentRequest`) trims whitespace, enforces required fields, rejects duplicate admission numbers (case-insensitively across both MySQL and SQLite), retains `old()` input on error, displays accessible inline field errors (`aria-invalid` / `aria-describedby`), and persists records to MySQL across reloads via Post/Redirect/Get.
+- **Combined Search & Class Filter:** Search by student name or admission number (case-insensitive partial match with escaped `LIKE` wildcards) alongside filtering by class; both filters work together, paginate cleanly (`25` students per page), and preserve URL query parameters.
+- **Dedicated Empty State:** Displays a clear message and a one-click **Clear search & filters** action when no records match, including invalid or unknown class filter IDs.
+- **Add Student Form & Validation:** Server-side validation (`StoreStudentRequest`) trims ASCII and Unicode whitespace, guards against non-scalar payloads, enforces required and max-length rules, rejects duplicate admission numbers (case-insensitively across both MySQL and SQLite, plus a controller fallback catching `UniqueConstraintViolationException` on concurrent inserts), retains `old()` input on error, displays accessible inline field errors (`aria-invalid` / `aria-describedby`), and persists records to MySQL across reloads via Post/Redirect/Get.
 - **Responsive & Accessible UI:** Desktop data table (`>= 768px`), scannable mobile stacked cards (`< 768px`) with zero horizontal overflow, explicit `<label>` elements, `44px+` touch targets, and visible keyboard `Tab` focus rings.
 
 ---
@@ -49,7 +49,7 @@ resources/
 ├── css/app.css                          # Tailwind CSS v4 theme (Figtree font) & base select/scroll rules
 ├── js/app.js                            # Moves focus to first invalid field after validation redirect
 └── views/
-    ├── components/                      # Reusable UI primitives (layout, card, button, form-field, badges)
+    ├── components/                      # Reusable UI primitives (layout, card, button, form-field, badges, pagination)
     └── students/
         ├── index.blade.php              # Main workspace layout composing the partials below
         └── partials/
@@ -157,14 +157,12 @@ php artisan test
 ```
 
 ### Test Coverage (`tests/Feature/StudentDirectoryTest.php`)
-- Displays seeded classes and students on `GET /`.
-- Filters by partial student name (case-insensitive).
-- Filters by admission number.
-- Filters by selected class.
-- Combines search and class filter together and renders the empty state when no records match.
-- Rejects missing required fields with inline validation errors and `aria-invalid="true"`.
-- Rejects duplicate admission numbers (including surrounding whitespace and different casing).
-- Rejects non-existent class IDs.
+- Displays seeded classes and students on `GET /` and bounds query count (no N+1 queries).
+- Filters by partial student name (case-insensitive), admission number, and selected class.
+- Combines search and class filter together, escapes SQL `LIKE` wildcards (`%`, `_`, `!`), and renders the empty state for unmatched filters or unknown `class_id` values.
+- Paginates large student sets (`25` per page), preserves filter query strings, and redirects out-of-range `?page=...` requests to the last valid page.
+- Handles malformed array query parameters (`?search[]=...`, `?page[]=...`) and array POST payloads safely without server errors.
+- Rejects missing required fields (including Unicode whitespace), enforces max field lengths, rejects duplicate admission numbers (case-insensitive + trimmed), rejects non-existent class IDs, and retains `old()` input across reloads.
 - Persists newly added students and confirms they remain visible after reloading.
 
 Tests run against an isolated in-memory SQLite database configured in `phpunit.xml` and leave local MySQL records untouched.
@@ -174,7 +172,7 @@ Tests run against an isolated in-memory SQLite database configured in `phpunit.x
 ## Assumptions & Scope Notes
 
 - **No Authentication:** A sign-in/account screen is explicitly outside the assignment scope, so the directory opens directly at `/`.
-- **Unique Case-Insensitive Admission Numbers:** Admission numbers are trimmed and enforced as unique case-insensitively in `StoreStudentRequest` (in addition to a database-level `UNIQUE` index on `students.admission_number`).
-- **Directory Ordering:** Students are listed newest-first (`orderByDesc('id')`) so newly added students appear immediately at the top of the directory.
+- **Unique Case-Insensitive Admission Numbers:** Admission numbers are trimmed and checked case-insensitively in `StoreStudentRequest` (`LOWER(admission_number)`) alongside a database-level `UNIQUE` index on `students.admission_number`, and `StudentController::store()` catches `UniqueConstraintViolationException` to handle concurrent duplicate submissions gracefully. (Note: MySQL's `utf8mb4_unicode_ci` collation enforces case-insensitive uniqueness at the DB constraint level too, whereas SQLite's default binary collation relies on the request-level check.)
+- **Directory Ordering & Pagination:** Students are listed newest-first (`orderByDesc('id')`) and paginated at 25 records per page so newly added students appear immediately at the top while keeping large directories bounded.
 - **Validation UX:** The Add Student form includes `novalidate` alongside native `required` attributes so submissions with missing fields always render consistent, accessible server-side inline errors beneath each field.
 - **Unfinished Items:** None — all requested features, validation rules, responsive layouts, automated tests, and documentation items are complete.

@@ -48,7 +48,15 @@
                             Student Directory
                         </h2>
                         <p class="text-sm text-slate-600">
-                            Showing {{ $students->count() }} of {{ $totalStudents }} {{ \Illuminate\Support\Str::plural('student', $totalStudents) }}
+                            @if ($students->hasPages() && $students->isNotEmpty())
+                                @if ($hasActiveFilters)
+                                    Showing {{ $students->firstItem() }}–{{ $students->lastItem() }} of {{ $students->total() }} matching ({{ $totalStudents }} total)
+                                @else
+                                    Showing {{ $students->firstItem() }}–{{ $students->lastItem() }} of {{ $totalStudents }} {{ \Illuminate\Support\Str::plural('student', $totalStudents) }}
+                                @endif
+                            @else
+                                Showing {{ $students->total() }} of {{ $totalStudents }} {{ \Illuminate\Support\Str::plural('student', $totalStudents) }}
+                            @endif
                         </p>
                     </div>
 
@@ -57,6 +65,12 @@
                     @else
                         @include('students.partials.directory-table')
                         @include('students.partials.directory-mobile-list')
+                    @endif
+
+                    @if ($students->hasPages())
+                        <div class="pt-2">
+                            {{ $students->links('components.pagination') }}
+                        </div>
                     @endif
                 </section>
             </div>

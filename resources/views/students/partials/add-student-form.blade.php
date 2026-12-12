@@ -1,4 +1,8 @@
-<section id="add-student-form" aria-labelledby="add-student-heading">
+@php
+    $oldClassId = old('school_class_id');
+@endphp
+
+<section id="add-student-form" tabindex="-1" aria-labelledby="add-student-heading">
     <x-card class="p-5 sm:p-6">
         <h2 id="add-student-heading" class="text-lg font-semibold text-slate-900">
             Add Student
@@ -51,7 +55,7 @@
                 @foreach ($classes as $schoolClass)
                     <option
                         value="{{ $schoolClass->id }}"
-                        @selected((string) old('school_class_id') === (string) $schoolClass->id)
+                        @selected(is_scalar($oldClassId) && (string) $oldClassId === (string) $schoolClass->id)
                     >
                         {{ $schoolClass->name }}
                     </option>

@@ -1,9 +1,8 @@
 <x-card class="p-4 sm:p-5">
-    <search>
+    <search aria-label="Search and filter student directory">
         <form
             method="GET"
             action="{{ route('students.index') }}"
-            aria-label="Search and filter student directory"
             class="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-end"
         >
             <div class="sm:col-span-5">
@@ -36,6 +35,11 @@
                             {{ $schoolClass->name }}
                         </option>
                     @endforeach
+                    @if ($classId !== null && $selectedClass === null)
+                        <option value="{{ $classId }}" selected>
+                            Unknown class (#{{ $classId }})
+                        </option>
+                    @endif
                 </x-form-field>
             </div>
 
@@ -50,18 +54,18 @@
 
             @if ($hasActiveFilters)
                 <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 sm:col-span-12">
-                    <p class="text-sm text-slate-600">
+                    <p class="min-w-0 break-words text-sm text-slate-600">
                         Active filters:
                         @if ($search !== '')
-                            <span class="font-medium text-slate-800">Search "{{ $search }}"</span>
+                            <span class="break-all font-medium text-slate-800">Search "{{ $search }}"</span>
                         @endif
-                        @if ($search !== '' && $selectedClass)
+                        @if ($search !== '' && $classId !== null)
                             <span class="text-slate-600">and</span>
                         @endif
                         @if ($selectedClass)
                             <span class="font-medium text-slate-800">Class {{ $selectedClass->name }}</span>
                         @elseif ($classId !== null)
-                            <span class="font-medium text-slate-800">Class #{{ $classId }}</span>
+                            <span class="font-medium text-slate-800">Unknown class (#{{ $classId }})</span>
                         @endif
                     </p>
 

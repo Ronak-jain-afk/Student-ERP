@@ -9,13 +9,17 @@
         No matching students found
     </h3>
 
-    <p class="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
+    <p class="mx-auto mt-1.5 max-w-md break-words text-sm text-slate-600">
         @if ($search !== '' && $selectedClass)
-            No students matched "{{ $search }}" in {{ $selectedClass->name }}. Try adjusting your search term or selecting a different class.
+            No students matched "<span class="break-all">{{ $search }}</span>" in {{ $selectedClass->name }}. Try adjusting your search term or selecting a different class.
+        @elseif ($search !== '' && $classId !== null)
+            No students matched "<span class="break-all">{{ $search }}</span>" for class filter #{{ $classId }}. Try resetting the filters.
         @elseif ($search !== '')
-            No students matched "{{ $search }}". Try adjusting your search term or clearing the filter.
+            No students matched "<span class="break-all">{{ $search }}</span>". Try adjusting your search term or clearing the filter.
         @elseif ($selectedClass)
             No students are currently enrolled in {{ $selectedClass->name }}.
+        @elseif ($classId !== null)
+            The selected class filter (#{{ $classId }}) does not match any existing class. Clear filters to view all students.
         @else
             No student records are currently available. Use the Add Student form to enroll a student.
         @endif

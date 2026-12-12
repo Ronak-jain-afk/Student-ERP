@@ -32,7 +32,7 @@
         <div>
             <p class="text-sm font-medium text-slate-600">Showing Results</p>
             <p class="text-2xl font-bold text-slate-900">
-                {{ $students->count() }}
+                {{ $students->total() }}
                 <span class="text-sm font-medium text-slate-600">of {{ $totalStudents }}</span>
             </p>
         </div>
