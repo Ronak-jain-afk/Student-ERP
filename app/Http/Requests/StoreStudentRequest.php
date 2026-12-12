@@ -31,7 +31,7 @@ class StoreStudentRequest extends FormRequest
         }
 
         if (is_string($admissionNumber)) {
-            $admissionNumber = Str::trim($admissionNumber);
+            $admissionNumber = Str::upper(Str::trim($admissionNumber));
         }
 
         $this->merge([

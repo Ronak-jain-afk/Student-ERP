@@ -346,7 +346,7 @@ class StudentDirectoryTest extends TestCase
 
         $response = $this->post(route('students.store'), [
             'name' => '  Priya   Nair  ',
-            'admission_number' => '  ADM-2026-009  ',
+            'admission_number' => '  adm-2026-009  ',
             'school_class_id' => $grade7->id,
         ]);
 
@@ -364,6 +364,7 @@ class StudentDirectoryTest extends TestCase
         $reloadResponse->assertOk()
             ->assertSee('Priya Nair')
             ->assertSee('ADM-2026-009')
+            ->assertDontSee('adm-2026-009')
             ->assertSee('Showing 9 students');
 
         $this->assertSame(9, Student::query()->count());
