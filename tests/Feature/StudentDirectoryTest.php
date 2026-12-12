@@ -27,7 +27,7 @@ class StudentDirectoryTest extends TestCase
             ->assertSee('ADM-2026-001')
             ->assertSee('Chloe Mensah')
             ->assertSee('ADM-2026-008')
-            ->assertSee('Showing 8 of 8 students');
+            ->assertSee('Showing 8 students');
     }
 
     public function test_directory_loads_students_without_n_plus_one_queries(): void
@@ -71,7 +71,7 @@ class StudentDirectoryTest extends TestCase
             ->assertSee('ADM-2026-001')
             ->assertDontSee('Sofia Alvarez')
             ->assertDontSee('Noah Takahashi')
-            ->assertSee('Showing 1 of 8 students');
+            ->assertSee('Showing 1 student');
     }
 
     public function test_directory_filters_students_by_admission_number(): void
@@ -84,7 +84,7 @@ class StudentDirectoryTest extends TestCase
             ->assertSee('Maya Patel')
             ->assertSee('ADM-2026-006')
             ->assertDontSee('Aarav Mehta')
-            ->assertSee('Showing 1 of 8 students');
+            ->assertSee('Showing 1 student');
     }
 
     public function test_directory_escapes_like_wildcards_in_search_terms(): void
@@ -102,13 +102,13 @@ class StudentDirectoryTest extends TestCase
         $percentResponse->assertOk()
             ->assertSee('Test_Student 100%')
             ->assertDontSee('Aarav Mehta')
-            ->assertSee('Showing 1 of 9 students');
+            ->assertSee('Showing 1 student');
 
         $underscoreResponse = $this->get(route('students.index', ['search' => '_']));
         $underscoreResponse->assertOk()
             ->assertSee('Test_Student 100%')
             ->assertDontSee('Aarav Mehta')
-            ->assertSee('Showing 1 of 9 students');
+            ->assertSee('Showing 1 student');
     }
 
     public function test_directory_filters_students_by_class(): void
@@ -125,7 +125,7 @@ class StudentDirectoryTest extends TestCase
             ->assertSee('Chloe Mensah')
             ->assertDontSee('Aarav Mehta')
             ->assertDontSee('Sofia Alvarez')
-            ->assertSee('Showing 4 of 8 students');
+            ->assertSee('Showing 4 students');
     }
 
     public function test_combined_search_and_class_filter_intersect_and_show_empty_state_when_unmatched(): void
@@ -142,7 +142,7 @@ class StudentDirectoryTest extends TestCase
         $matchingResponse->assertOk()
             ->assertSee('Sofia Alvarez')
             ->assertDontSee('Aarav Mehta')
-            ->assertSee('Showing 1 of 8 students');
+            ->assertSee('Showing 1 student');
 
         $emptyResponse = $this->get(route('students.index', [
             'search' => 'Sofia',
@@ -152,7 +152,7 @@ class StudentDirectoryTest extends TestCase
         $emptyResponse->assertOk()
             ->assertSee('No matching students found')
             ->assertSee('Clear search &amp; filters', false)
-            ->assertSee('Showing 0 of 8 students');
+            ->assertSee('Showing 0 students');
     }
 
     public function test_directory_handles_malformed_and_unknown_query_parameters_gracefully(): void
@@ -162,12 +162,12 @@ class StudentDirectoryTest extends TestCase
         $arraySearchResponse = $this->get('/?search[]=foo');
         $arraySearchResponse->assertOk()
             ->assertSee('Aarav Mehta')
-            ->assertSee('Showing 8 of 8 students');
+            ->assertSee('Showing 8 students');
 
         $arrayPageResponse = $this->get('/?page[]=1');
         $arrayPageResponse->assertOk()
             ->assertSee('Aarav Mehta')
-            ->assertSee('Showing 8 of 8 students');
+            ->assertSee('Showing 8 students');
 
         $unknownClassResponse = $this->get(route('students.index', ['class_id' => 999999]));
         $unknownClassResponse->assertOk()
@@ -183,7 +183,7 @@ class StudentDirectoryTest extends TestCase
 
         $nonNumericClassResponse = $this->get(route('students.index', ['class_id' => 'abc']));
         $nonNumericClassResponse->assertOk()
-            ->assertSee('Showing 8 of 8 students');
+            ->assertSee('Showing 8 students');
     }
 
     public function test_directory_paginates_large_student_sets(): void
@@ -203,13 +203,13 @@ class StudentDirectoryTest extends TestCase
         $page1->assertOk()
             ->assertSee('Student 34')
             ->assertDontSee('Student 09')
-            ->assertSee('Showing 1–25 of 26 matching (34 total)')
+            ->assertSee('Showing 1–25 of 26 students')
             ->assertSee('search=Student&amp;page=2', false);
 
         $page2 = $this->get(route('students.index', ['search' => 'Student', 'page' => 2]));
         $page2->assertOk()
             ->assertSee('Student 09')
-            ->assertSee('Showing 26–26 of 26 matching (34 total)');
+            ->assertSee('Showing 26–26 of 26 students');
 
         $outOfRangeResponse = $this->get(route('students.index', [
             'search' => 'Student',
@@ -221,15 +221,6 @@ class StudentDirectoryTest extends TestCase
             'class_id' => $grade6->id,
             'page' => 2,
         ]));
-    }
-
-    public function test_out_of_range_page_redirects_cleanly_to_last_available_page(): void
-    {
-        $this->seed(DatabaseSeeder::class);
-
-        $response = $this->get(route('students.index', ['page' => 2]));
-
-        $response->assertRedirect(route('students.index', ['page' => 1]));
     }
 
     public function test_add_student_validates_required_fields_and_renders_inline_errors(): void
@@ -373,7 +364,7 @@ class StudentDirectoryTest extends TestCase
         $reloadResponse->assertOk()
             ->assertSee('Priya Nair')
             ->assertSee('ADM-2026-009')
-            ->assertSee('Showing 9 of 9 students');
+            ->assertSee('Showing 9 students');
 
         $this->assertSame(9, Student::query()->count());
     }

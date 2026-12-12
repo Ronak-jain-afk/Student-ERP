@@ -49,13 +49,9 @@
                         </h2>
                         <p class="text-sm text-slate-600">
                             @if ($students->hasPages() && $students->isNotEmpty())
-                                @if ($hasActiveFilters)
-                                    Showing {{ $students->firstItem() }}–{{ $students->lastItem() }} of {{ $students->total() }} matching ({{ $totalStudents }} total)
-                                @else
-                                    Showing {{ $students->firstItem() }}–{{ $students->lastItem() }} of {{ $totalStudents }} {{ \Illuminate\Support\Str::plural('student', $totalStudents) }}
-                                @endif
+                                Showing {{ $students->firstItem() }}–{{ $students->lastItem() }} of {{ $totalStudents }} {{ \Illuminate\Support\Str::plural('student', $totalStudents) }}
                             @else
-                                Showing {{ $students->total() }} of {{ $totalStudents }} {{ \Illuminate\Support\Str::plural('student', $totalStudents) }}
+                                Showing {{ $totalStudents }} {{ \Illuminate\Support\Str::plural('student', $totalStudents) }}
                             @endif
                         </p>
                     </div>

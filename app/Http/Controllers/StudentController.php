@@ -42,9 +42,7 @@ class StudentController extends Controller
         }
 
         $hasActiveFilters = $search !== '' || $classId !== null;
-        $totalStudents = $hasActiveFilters
-            ? Student::query()->count()
-            : $students->total();
+        $totalStudents = $students->total();
 
         $selectedClass = $classId !== null
             ? $classes->firstWhere('id', $classId)

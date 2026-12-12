@@ -14,7 +14,7 @@ A clean, responsive **Student Directory** web application built for a school adm
 
 ## Tech Stack
 
-- **PHP:** 8.5+ (compatible with PHP 8.3+)
+- **PHP:** ^8.3
 - **Backend Framework:** Laravel 13
 - **Database (Local Development):** MySQL 8.4
 - **Database (Automated Tests):** SQLite `:memory:` (configured in `phpunit.xml` so tests never modify local development data)
@@ -35,7 +35,7 @@ app/
 │   └── Requests/
 │       └── StoreStudentRequest.php      # Input trimming, validation rules & custom field error messages
 └── Models/
-    ├── SchoolClass.php                  # Class model & students() relation
+    ├── SchoolClass.php                  # Class model (school_classes table)
     └── Student.php                      # Student model, schoolClass() relation & scopeFilter() query scope
 database/
 ├── migrations/
@@ -53,7 +53,7 @@ resources/
     └── students/
         ├── index.blade.php              # Main workspace layout composing the partials below
         └── partials/
-            ├── summary-cards.blade.php          # Total students, classes & showing count cards
+            ├── summary-cards.blade.php          # Students & classes summary cards
             ├── filter-bar.blade.php             # Combined search + class filter form
             ├── directory-table.blade.php        # Desktop table view
             ├── directory-mobile-list.blade.php  # Mobile stacked card view
@@ -149,6 +149,8 @@ Running `php artisan migrate --seed` (via `SchoolClassSeeder` and `StudentSeeder
 ---
 
 ## Running Automated Tests
+
+If you want to also view the app in a browser, make sure `npm run build` has been run at least once; `tests/TestCase.php` calls `$this->withoutVite()`, so `php artisan test` passes cleanly even on a fresh clone before building assets.
 
 Run the full automated test suite with:
 

@@ -1,4 +1,4 @@
-<section aria-label="Directory summary" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<section aria-label="Directory summary" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <x-card variant="indigo" class="flex items-center gap-4 p-4 sm:p-5">
         <x-icon-badge tone="indigo">
             <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -6,7 +6,9 @@
             </svg>
         </x-icon-badge>
         <div>
-            <p class="text-sm font-medium text-slate-600">Total Students</p>
+            <p class="text-sm font-medium text-slate-600">
+                {{ $hasActiveFilters ? 'Matching Students' : 'Total Students' }}
+            </p>
             <p class="text-2xl font-bold text-slate-900">{{ $totalStudents }}</p>
         </div>
     </x-card>
@@ -20,21 +22,6 @@
         <div>
             <p class="text-sm font-medium text-slate-600">Classes</p>
             <p class="text-2xl font-bold text-slate-900">{{ $classes->count() }}</p>
-        </div>
-    </x-card>
-
-    <x-card variant="emerald" class="flex items-center gap-4 p-4 sm:col-span-2 sm:p-5 lg:col-span-1">
-        <x-icon-badge tone="emerald">
-            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z" clip-rule="evenodd" />
-            </svg>
-        </x-icon-badge>
-        <div>
-            <p class="text-sm font-medium text-slate-600">Showing Results</p>
-            <p class="text-2xl font-bold text-slate-900">
-                {{ $students->total() }}
-                <span class="text-sm font-medium text-slate-600">of {{ $totalStudents }}</span>
-            </p>
         </div>
     </x-card>
 </section>
