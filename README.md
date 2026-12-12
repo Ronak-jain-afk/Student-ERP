@@ -61,6 +61,10 @@ resources/
             └── add-student-form.blade.php       # Add Student form with inline errors
 routes/
 └── web.php                              # GET / (students.index) and POST /students (students.store)
+docker/
+└── entrypoint.sh                        # Container startup (Apache port binding, migrate --seed, cache)
+Dockerfile                               # Multi-stage Vite + PHP 8.4 Apache image for Render
+render.yaml                              # Render Blueprint config (with TiDB Cloud SSL env vars)
 tests/
 └── Feature/
     └── StudentDirectoryTest.php         # Feature tests for display, filtering, validation & persistence
@@ -178,3 +182,14 @@ Tests run against an isolated in-memory SQLite database configured in `phpunit.x
 - **Directory Ordering & Pagination:** Students are listed newest-first (`orderByDesc('id')`) and paginated at 25 records per page so newly added students appear immediately at the top while keeping large directories bounded.
 - **Validation UX:** The Add Student form includes `novalidate` alongside native `required` attributes so submissions with missing fields always render consistent, accessible server-side inline errors beneath each field.
 - **Unfinished Items:** None - all requested features, validation rules, responsive layouts, automated tests, and documentation items are complete.
+
+---
+
+## Live Deployment (Free: Render + TiDB Cloud Starter)
+
+This repository includes [Dockerfile](Dockerfile), [docker/entrypoint.sh](docker/entrypoint.sh), and [render.yaml](render.yaml) for zero-cost deployment on **Render** (free Docker web service) backed by **TiDB Cloud Starter** (free MySQL-compatible cluster over TLS via `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt`).
+
+1. Create a free **TiDB Cloud Starter** cluster, create a database (e.g., `school_erp`), and copy its host, port (`4000`), username, and password.
+2. In **Render**, create a **Blueprint** (or **Web Service -> Docker**) pointing to this GitHub repository.
+3. Set the required environment variables (`APP_KEY` from `php artisan key:generate --show`, `APP_URL`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
+4. On boot, the container builds/serves Vite assets, runs `php artisan migrate --seed --force`, caches config/routes/views, and exposes `/up` for health checks or uptime monitoring.
