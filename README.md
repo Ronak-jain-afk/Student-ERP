@@ -1,4 +1,4 @@
-# School ERP — Student Directory
+# School ERP - Student Directory
 
 A clean, responsive **Student Directory** web application built for a school administrator using **Laravel**, **MySQL**, **Blade**, and **Tailwind CSS** (compiled via **Vite**).
 
@@ -177,4 +177,4 @@ Tests run against an isolated in-memory SQLite database configured in `phpunit.x
 - **Unique Case-Insensitive Admission Numbers:** Admission numbers are trimmed and checked case-insensitively in `StoreStudentRequest` (`LOWER(admission_number)`) alongside a database-level `UNIQUE` index on `students.admission_number`, and `StudentController::store()` catches `UniqueConstraintViolationException` to handle concurrent duplicate submissions gracefully. (Note: MySQL's `utf8mb4_unicode_ci` collation enforces case-insensitive uniqueness at the DB constraint level too, whereas SQLite's default binary collation relies on the request-level check.)
 - **Directory Ordering & Pagination:** Students are listed newest-first (`orderByDesc('id')`) and paginated at 25 records per page so newly added students appear immediately at the top while keeping large directories bounded.
 - **Validation UX:** The Add Student form includes `novalidate` alongside native `required` attributes so submissions with missing fields always render consistent, accessible server-side inline errors beneath each field.
-- **Unfinished Items:** None — all requested features, validation rules, responsive layouts, automated tests, and documentation items are complete.
+- **Unfinished Items:** None - all requested features, validation rules, responsive layouts, automated tests, and documentation items are complete.
