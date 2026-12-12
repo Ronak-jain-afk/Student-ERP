@@ -23,6 +23,51 @@ A clean, responsive **Student Directory** web application built for a school adm
 
 ---
 
+## Project Structure
+
+Key application files (standard Laravel framework boilerplate lives in `config/`, `bootstrap/`, and `public/`):
+
+```text
+app/
+├── Http/
+│   ├── Controllers/
+│   │   └── StudentController.php        # Directory listing (search + class filter) & student creation
+│   └── Requests/
+│       └── StoreStudentRequest.php      # Input trimming, validation rules & custom field error messages
+└── Models/
+    ├── SchoolClass.php                  # Class model & students() relation
+    └── Student.php                      # Student model, schoolClass() relation & scopeFilter() query scope
+database/
+├── migrations/
+│   ├── 2026_12_12_000001_create_school_classes_table.php
+│   └── 2026_12_12_000002_create_students_table.php
+└── seeders/
+    ├── DatabaseSeeder.php
+    ├── SchoolClassSeeder.php            # Seeds Grade 6 - A & Grade 7 - B
+    └── StudentSeeder.php                # Seeds 8 fictional students idempotently
+resources/
+├── css/app.css                          # Tailwind CSS v4 theme (Figtree font) & base select/scroll rules
+├── js/app.js                            # Moves focus to first invalid field after validation redirect
+└── views/
+    ├── components/                      # Reusable UI primitives (layout, card, button, form-field, badges)
+    └── students/
+        ├── index.blade.php              # Main workspace layout composing the partials below
+        └── partials/
+            ├── summary-cards.blade.php          # Total students, classes & showing count cards
+            ├── filter-bar.blade.php             # Combined search + class filter form
+            ├── directory-table.blade.php        # Desktop table view
+            ├── directory-mobile-list.blade.php  # Mobile stacked card view
+            ├── empty-state.blade.php            # Zero-results empty state
+            └── add-student-form.blade.php       # Add Student form with inline errors
+routes/
+└── web.php                              # GET / (students.index) and POST /students (students.store)
+tests/
+└── Feature/
+    └── StudentDirectoryTest.php         # Feature tests for display, filtering, validation & persistence
+```
+
+---
+
 ## Prerequisites
 
 - PHP `^8.3` with `pdo_mysql` and `pdo_sqlite` extensions enabled
